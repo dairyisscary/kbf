@@ -2,7 +2,7 @@
 let
   inherit (pkgs) lib;
 
-  nodejs-slim = pkgs.nodejs-slim_24;
+  nodejs-slim = pkgs.nodejs-slim_26;
   nodejs = nodejs-slim.out;
   pnpm = pkgs.pnpm_12.override { inherit nodejs-slim; };
 
@@ -28,7 +28,7 @@ pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
     ]));
     env = { inherit (finalAttrs.env) NODE_ENV; };
     fetcherVersion = 4;
-    hash = "sha256-urW76JYd5sf4H4TpTA30gNBGlrY3wKWNUBHkyViBHXk=";
+    hash = "sha256-Gji4swRBO3VbEGCvPDgk0lE2lDyb5ru6frc4ELxeygw=";
   };
 
   pnpmInstallFlags = [ "--prod" ];
