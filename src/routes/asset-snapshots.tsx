@@ -1,4 +1,4 @@
-import { action, defineRoute, query, useAction, type RouteProps } from "@solidjs/router";
+import { formAction, defineRoute, query, type RouteProps } from "@solidjs/router";
 import { reload } from "@solidjs/web";
 import { subDays } from "date-fns";
 import { createSignal, createMemo, Switch, Match, For, Loading } from "solid-js";
@@ -43,14 +43,14 @@ const getAllAssetSnapshotsForListing = query(async (search: string) => {
   }
 }, "assetSnapshots");
 
-const deleteAssetSnapshotAction = action(async (id: string) => {
+async function deleteAssetSnapshotFromServer(id: string) {
   "use server";
   requireUser();
   await deleteAssetSnapshot(id);
   return reload({ revalidate: getAllAssetSnapshotsForListing.key });
-});
+}
 
-const addSnapshotAction = action(async (formData: FormData) => {
+const addSnapshotAction = formAction(async (formData: FormData) => {
   "use server";
   requireUser();
   const pealed = pealFormData(formData);
@@ -69,7 +69,7 @@ const addSnapshotAction = action(async (formData: FormData) => {
   return reload({ revalidate: getAllAssetSnapshotsForListing.key });
 });
 
-const editSnapshotAction = action(async (formData: FormData) => {
+const editSnapshotAction = formAction(async (formData: FormData) => {
   "use server";
   requireUser();
   const pealed = pealFormData(formData);
@@ -136,12 +136,11 @@ function CaptureModal(props: {
 }
 
 function EditModal(props: { asset: Asset; editingSnapshot: AssetSnapshot; onClose: () => void }) {
-  const deleteAction = useAction(deleteAssetSnapshotAction);
   const deleteCrud = createMemo(() => {
     if (props.editingSnapshot) {
       const { id } = props.editingSnapshot;
       return {
-        on: () => deleteAction(id),
+        on: () => deleteAssetSnapshotFromServer(id),
         confirmingButtonChildren: `Are you sure you want to delete this "${props.asset.name}" snapshot?`,
       };
     }

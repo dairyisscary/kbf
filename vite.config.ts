@@ -19,7 +19,7 @@ export default defineConfig({
         app: resolve("./src/app.tsx"),
         document: resolve("./src/document.tsx"),
         middleware: resolve("./src/middleware.ts"),
-        node: true,
+        nodeServer: true,
       },
     }),
     tailwindcss(),

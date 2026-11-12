@@ -1,4 +1,4 @@
-import type { Action } from "@solidjs/router";
+import type { FormAction } from "@solidjs/router";
 import type { JSX, ComponentProps } from "@solidjs/web";
 import { createSignal, onSettled, untrack, Show } from "solid-js";
 
@@ -9,7 +9,7 @@ import { ConfirmingDeleteButton } from "#/form/confirm";
 import { Modal } from "#/modal";
 
 type CrudModalProps<Input extends unknown[], Output, T> = ComponentProps<typeof Modal> & {
-  action: Action<Input, Output, T> & JSX.SerializableAttributeValue;
+  action: FormAction<Input, Output, T> & JSX.SerializableAttributeValue;
   delete?: {
     confirmingButtonChildren: JSX.Element;
     on: () => Promise<unknown>;

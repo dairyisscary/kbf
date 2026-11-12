@@ -1,4 +1,4 @@
-import { action, defineRoute, query, useAction, type RouteProps } from "@solidjs/router";
+import { formAction, defineRoute, query, type RouteProps } from "@solidjs/router";
 import { reload } from "@solidjs/web";
 import { subDays, startOfMonth, subMonths, endOfMonth } from "date-fns";
 import { createSignal, createMemo, Show, Loading, For } from "solid-js";
@@ -20,7 +20,7 @@ import { Table } from "#/table";
 type Nugget = Awaited<ReturnType<typeof allNuggetsFromFilters>>[number];
 type NuggetTag = Awaited<ReturnType<typeof allNuggetTagsByName>>[number];
 
-const addEditAction = action(async (form: FormData) => {
+const addEditAction = formAction(async (form: FormData) => {
   "use server";
   requireUser();
   const pealed = pealFormData(form, ["tagIds"]);
@@ -28,12 +28,12 @@ const addEditAction = action(async (form: FormData) => {
   return reload({ revalidate: getNuggets.key });
 });
 
-const deleteNuggetAction = action(async (nuggetId: string) => {
+async function deleteNuggetFromServer(nuggetId: string) {
   "use server";
   requireUser();
   await deleteNugget(nuggetId);
   return reload({ revalidate: getNuggets.key });
-});
+}
 
 const getNuggetTags = query(async () => {
   "use server";
@@ -85,12 +85,11 @@ function AddEditModal(props: {
     });
   };
 
-  const deleteAction = useAction(deleteNuggetAction);
   const deleteCrud = createMemo(() => {
     if (props.editingNugget) {
       const { id, currency, amount } = props.editingNugget;
       return {
-        on: () => deleteAction(id),
+        on: () => deleteNuggetFromServer(id),
         confirmingButtonChildren: `Are you sure you want to delete the "${formatMoneyAmount({ currency, amount })}" nugget?`,
       };
     }

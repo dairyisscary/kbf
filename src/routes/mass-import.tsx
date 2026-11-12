@@ -1,4 +1,4 @@
-import { action, defineRoute, query, useSubmissions } from "@solidjs/router";
+import { formAction, defineRoute, query, useSubmissions } from "@solidjs/router";
 import { createSignal, createMemo, Show, Loading } from "solid-js";
 
 import { Alert } from "#/alert";
@@ -24,7 +24,7 @@ const getAllCategories = query(async () => {
   return allCategoriesByName({ excludeArchived: true });
 }, "categoriesNoArchived");
 
-const massImportAction = action((formData: FormData) => {
+const massImportAction = formAction((formData: FormData) => {
   "use server";
   requireUser();
   return massImport(pealFormData(formData, ["categoryIds"]));

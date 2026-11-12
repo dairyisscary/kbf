@@ -1,11 +1,4 @@
-import {
-  action,
-  defineRoute,
-  query,
-  useAction,
-  useSearchParams,
-  type RouteProps,
-} from "@solidjs/router";
+import { formAction, defineRoute, query, useSearchParams, type RouteProps } from "@solidjs/router";
 import { reload, type JSX } from "@solidjs/web";
 import { subDays, startOfMonth, subMonths, endOfMonth } from "date-fns";
 import { createSignal, createMemo, For, Show, Loading, onSettled, createStore } from "solid-js";
@@ -33,7 +26,7 @@ import { CategoryPipItems, CategorySelectFormRow } from "#/transaction/pip";
 type Transaction = Awaited<ReturnType<typeof allTransactionsFromFilters>>[number];
 type Category = Awaited<ReturnType<typeof allCategoriesByName>>[number];
 
-const addEditAction = action(async (form: FormData) => {
+const addEditAction = formAction(async (form: FormData) => {
   "use server";
   requireUser();
   const pealed = pealFormData(form, ["categoryIds"]);
@@ -43,12 +36,12 @@ const addEditAction = action(async (form: FormData) => {
   return reload({ revalidate: getTransactionsForListing.key });
 });
 
-const deleteTransactionAction = action(async (transactionId: string) => {
+async function deleteTransactionFromServer(transactionId: string) {
   "use server";
   requireUser();
   await deleteTransaction(transactionId);
   return reload({ revalidate: getTransactionsForListing.key });
-});
+}
 
 const getAllCategories = query(async () => {
   "use server";
@@ -130,13 +123,11 @@ function AddEditModal(props: {
     });
   });
 
-  const deleteAction = useAction(deleteTransactionAction);
-
   const deleteCrud = createMemo(() => {
     if (props.editingTransaction) {
       const { id, description } = props.editingTransaction;
       return {
-        on: () => deleteAction(id),
+        on: () => deleteTransactionFromServer(id),
         confirmingButtonChildren: `Are you sure you want to delete the "${description}" transaction?`,
       };
     }

@@ -6,31 +6,31 @@
     "#/*": "./src/*"
   },
   "dependencies": {
-    "@solidjs/meta": "1.0.0-next.2",
-    "@solidjs/router": "2.0.0-next.34",
-    "@solidjs/vite-plugin": "3.0.0-next.47",
-    "@solidjs/web": "2.0.0-rc.13",
-    "@tailwindcss/vite": "^4.3.3",
-    "chart.js": "4.5.1",
+    "@solidjs/meta": "^2.0.0",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "chart.js": "^4.6.1",
     "csv-parse": "^7.0.3",
     "date-fns": "^4.4.0",
     "feather-icons": "^4.29.2",
-    "filesystem-routing": "^0.4.0",
-    "kysely": "^0.29.6",
-    "pg": "^8.23.0",
-    "solid-js": "2.0.0-rc.13",
-    "tailwindcss": "^4.3.3",
-    "uuid": "^14.0.2",
-    "vite": "^8.3.1",
-    "zod": "^4.6.5"
+    "filesystem-routing": "^0.5.0",
+    "kysely": "^0.29.9",
+    "pg": "^8.23.1",
+    "solid-js": "^2.0.3",
+    "tailwindcss": "^4.3.5",
+    "uuid": "^14.0.3",
+    "vite": "^8.3.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
     "kysely-codegen": "^0.20.0",
-    "oxlint": "^1.85.0",
-    "oxlint-tsgolint": "~7.0.2003",
+    "oxlint": "^1.94.0",
+    "oxlint-tsgolint": "^7.0.2007",
     "typescript": "~7.0.2"
   }
 }

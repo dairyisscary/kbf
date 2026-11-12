@@ -1,4 +1,4 @@
-import { action, defineRoute, query, useAction } from "@solidjs/router";
+import { formAction, defineRoute, query } from "@solidjs/router";
 import { reload } from "@solidjs/web";
 import { createSignal, createMemo, createUniqueId, Show, For } from "solid-js";
 
@@ -30,14 +30,14 @@ const getAllCategories = query(async () => {
   return allCategoriesWithCounts();
 }, "categoriesWithCounts");
 
-const deleteCategoryAction = action(async (id: string) => {
+async function deleteCategoryFromServer(id: string) {
   "use server";
   requireUser();
   await deleteCategory(id);
   return reload({ revalidate: getAllCategories.key });
-});
+}
 
-const addEditAction = action(async (form: FormData) => {
+const addEditAction = formAction(async (form: FormData) => {
   "use server";
   requireUser();
   const pealed = pealFormData(form);
@@ -54,12 +54,11 @@ function AddEditModal(props: {
 }) {
   const rulesDescriptionId = createUniqueId();
 
-  const deleteAction = useAction(deleteCategoryAction);
   const deleteCrud = createMemo(() => {
     if (props.editingCategory) {
       const { id } = props.editingCategory;
       return {
-        on: () => deleteAction(id),
+        on: () => deleteCategoryFromServer(id),
         confirmingButtonChildren: `Are you sure you want to delete the "${props.editingCategory.name}" category?`,
       };
     }

@@ -1,4 +1,4 @@
-import { action, defineRoute, query, useAction, type RouteProps } from "@solidjs/router";
+import { formAction, defineRoute, query, type RouteProps } from "@solidjs/router";
 import { reload } from "@solidjs/web";
 import { startOfYear, subDays } from "date-fns";
 import { createMemo, createSignal, For, Loading, Show, untrack } from "solid-js";
@@ -47,14 +47,14 @@ const getAllContributions = query(async (search: string) => {
   }
 }, "assetContributions");
 
-const deleteContributionAction = action(async (contributionId: string) => {
+async function deleteContributionFromServer(contributionId: string) {
   "use server";
   requireUser();
   await deleteContribution(contributionId);
   return reload({ revalidate: getAllContributions.key });
-});
+}
 
-const addEditAction = action(async (form: FormData) => {
+const addEditAction = formAction(async (form: FormData) => {
   "use server";
   requireUser();
   const pealed = pealFormData(form);
@@ -112,13 +112,11 @@ function AddEditModal(props: {
     return bundle!.asset;
   });
 
-  const deleteAction = useAction(deleteContributionAction);
-
   const deleteCrud = createMemo(() => {
     if (props.editingContribution) {
       const { id } = props.editingContribution;
       return {
-        on: () => deleteAction(id),
+        on: () => deleteContributionFromServer(id),
         confirmingButtonChildren: "Are you sure you want to delete this contribution?",
       };
     }

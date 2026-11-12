@@ -1,4 +1,4 @@
-import { action, defineRoute, query, useAction } from "@solidjs/router";
+import { formAction, defineRoute, query } from "@solidjs/router";
 import { reload } from "@solidjs/web";
 import { createSignal, createMemo, Show } from "solid-js";
 
@@ -29,14 +29,14 @@ const getAllNuggetTags = query(async () => {
   return allNuggetTagsWithCounts();
 }, "nuggetTagsWithCounts");
 
-const deleteNuggetTagAction = action(async (id: string) => {
+async function deleteNuggetTagFromServer(id: string) {
   "use server";
   requireUser();
   await deleteNuggetTag(id);
   return reload({ revalidate: getAllNuggetTags.key });
-});
+}
 
-const addEditAction = action(async (form: FormData) => {
+const addEditAction = formAction(async (form: FormData) => {
   "use server";
   requireUser();
   const pealed = pealFormData(form);
@@ -50,12 +50,11 @@ function AddEditModal(props: {
   onClose: () => void;
   editingNuggetTag: undefined | CountedNuggetTag;
 }) {
-  const deleteAction = useAction(deleteNuggetTagAction);
   const deleteCrud = createMemo(() => {
     if (props.editingNuggetTag) {
       const { id } = props.editingNuggetTag;
       return {
-        on: () => deleteAction(id),
+        on: () => deleteNuggetTagFromServer(id),
         confirmingButtonChildren: `Are you sure you want to delete the "${props.editingNuggetTag.name}" tag?`,
       };
     }

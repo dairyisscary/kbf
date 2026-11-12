@@ -1,4 +1,4 @@
-import { action, defineRoute, query, useSubmissions } from "@solidjs/router";
+import { formAction, defineRoute, query, useSubmissions } from "@solidjs/router";
 import { getRequestEvent, redirect, respond } from "@solidjs/web";
 import { createMemo, Show } from "solid-js";
 
@@ -16,7 +16,7 @@ const isUnauthQuery = query(async () => {
   return true;
 }, "isUnauth");
 
-const loginAction = action(async (formData: FormData) => {
+const loginAction = formAction(async (formData: FormData) => {
   "use server";
   const success = create({
     username: formData.get("username"),

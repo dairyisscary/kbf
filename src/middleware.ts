@@ -1,3 +1,4 @@
+import type { StartRequestEvent } from "@solidjs/vite-plugin";
 import { getRequestEvent } from "@solidjs/web";
 
 import { checkSession } from "#/session";
@@ -8,8 +9,8 @@ declare module "@solidjs/web" {
   }
 }
 
-function attachSessionValid(request: Request, next: () => Promise<Response>) {
-  getRequestEvent()!.locals.isValidSession = checkSession(request);
+function attachSessionValid(event: StartRequestEvent, next: () => Promise<Response>) {
+  getRequestEvent()!.locals.isValidSession = checkSession(event.request);
   return next();
 }
 

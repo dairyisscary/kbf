@@ -1,4 +1,4 @@
-import { action, defineRoute, query, useAction } from "@solidjs/router";
+import { formAction, defineRoute, query } from "@solidjs/router";
 import { reload } from "@solidjs/web";
 import { createSignal, createMemo, Show, untrack } from "solid-js";
 
@@ -21,7 +21,7 @@ const getAllAssets = query(async () => {
   return allAssets();
 }, "assets");
 
-const addEditAssetAction = action(async (formData: FormData) => {
+const addEditAssetAction = formAction(async (formData: FormData) => {
   "use server";
   requireUser();
   const pealed = pealFormData(formData);
@@ -29,24 +29,23 @@ const addEditAssetAction = action(async (formData: FormData) => {
   return reload({ revalidate: getAllAssets.key });
 });
 
-const deleteAssetAction = action(async (id: string) => {
+async function deleteAssetFromServer(id: string) {
   "use server";
   requireUser();
   await deleteAsset(id);
   return reload({ revalidate: getAllAssets.key });
-});
+}
 
 function AddEditModal(props: { onClose: () => void; editingAsset?: Asset }) {
   const [currency, setCurrency] = createSignal<Asset["currency"]>(
     untrack(() => props.editingAsset?.currency) || "usd",
   );
 
-  const deleteAction = useAction(deleteAssetAction);
   const deleteCrud = createMemo(() => {
     if (props.editingAsset) {
       const { id, name } = props.editingAsset;
       return {
-        on: () => deleteAction(id),
+        on: () => deleteAssetFromServer(id),
         confirmingButtonChildren: (
           <>
             Are you <strong class="text-kbf-action">really</strong> sure you want to delete the "
