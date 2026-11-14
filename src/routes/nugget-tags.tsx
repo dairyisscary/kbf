@@ -1,6 +1,6 @@
 import { formAction, defineRoute, query } from "@solidjs/router";
 import { reload } from "@solidjs/web";
-import { createSignal, createMemo, Show } from "solid-js";
+import { createSignal, createMemo, Show, createStore } from "solid-js";
 
 import { Button } from "#/button";
 import { ColorCodeSelector, ColorCodePip } from "#/color-code";
@@ -105,7 +105,7 @@ export const route = defineRoute({
 });
 
 export default function NuggetTags() {
-  const nuggetTags = createMemo(() => getAllNuggetTags());
+  const [nuggetTags] = createStore(() => getAllNuggetTags(), []);
   const [addEditModal, setAddEditModal] = createSignal<ModalState>(false);
   return (
     <>
@@ -118,7 +118,7 @@ export default function NuggetTags() {
       <Table
         class="[&_td]:first:not-only:w-0 [&_td]:first:not-only:min-w-fit [&_td]:last:not-only:text-right [&_td]:last:not-only:font-mono [&_th]:last:text-right"
         headers={["Color", "Name", "Nugget Count"]}
-        each={nuggetTags()}
+        each={nuggetTags}
         onRowClick={(nuggetTag) => {
           setAddEditModal({ type: "edit", nuggetTag });
         }}

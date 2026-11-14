@@ -1,6 +1,6 @@
 import { formAction, defineRoute, query } from "@solidjs/router";
 import { reload } from "@solidjs/web";
-import { createSignal, createMemo, createUniqueId, Show, For } from "solid-js";
+import { createSignal, createMemo, createUniqueId, Show, For, createStore } from "solid-js";
 
 import { Button } from "#/button";
 import { allCategoriesWithCounts, deleteCategory, addCategory, editCategory } from "#/category";
@@ -159,7 +159,7 @@ export const route = defineRoute({
 });
 
 export default function Categories() {
-  const categories = createMemo(() => getAllCategories());
+  const [categories] = createStore(() => getAllCategories(), []);
   const [addEditModal, setAddEditModal] = createSignal<ModalState>(false);
   return (
     <>
@@ -172,7 +172,7 @@ export default function Categories() {
       <Table
         class="[&_td]:first:not-only:w-0 [&_td]:first:not-only:min-w-fit [&_td]:last:not-only:text-right [&_td]:last:not-only:font-mono [&_th]:last:text-right"
         headers={["Class", "Name", "Mass Import Rules", "Transaction Count"]}
-        each={categories()}
+        each={categories}
         onRowClick={(category) => {
           setAddEditModal({ type: "edit", category });
         }}

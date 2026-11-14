@@ -1,6 +1,6 @@
 import { formAction, defineRoute, query } from "@solidjs/router";
 import { reload } from "@solidjs/web";
-import { createSignal, createMemo, Show, untrack } from "solid-js";
+import { createSignal, createMemo, Show, untrack, createStore } from "solid-js";
 
 import { addAsset, editAsset, deleteAsset, allAssets } from "#/asset";
 import { Button } from "#/button";
@@ -117,7 +117,7 @@ export const route = defineRoute({
 });
 
 export default function Assets() {
-  const assets = createMemo(() => getAllAssets());
+  const [assets] = createStore(() => getAllAssets(), []);
   const [addEditModal, setAddEditModal] = createSignal<ModalState>(false);
   return (
     <>
@@ -129,7 +129,7 @@ export default function Assets() {
       </header>
       <Table
         headers={["Name", "Currency", "Tax Advantaged"]}
-        each={assets()}
+        each={assets}
         onRowClick={(asset) => {
           setAddEditModal({ type: "edit", asset });
         }}

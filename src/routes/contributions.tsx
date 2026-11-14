@@ -1,7 +1,7 @@
 import { formAction, defineRoute, query, type RouteProps } from "@solidjs/router";
 import { reload } from "@solidjs/web";
 import { startOfYear, subDays } from "date-fns";
-import { createMemo, createSignal, For, Loading, Show, untrack } from "solid-js";
+import { createMemo, createSignal, createStore, For, Loading, Show, untrack } from "solid-js";
 
 import { AssetBundle, AssetBundleActionHeader, PhantomAssetBundles } from "#/asset/bundle";
 import { AssetValuePill } from "#/asset/pip";
@@ -174,7 +174,7 @@ function AddEditModal(props: {
 }
 
 export default function Contributions(props: RouteProps<typeof route>) {
-  const bundles = createMemo(() => getAllContributions(props.location.search));
+  const [bundles] = createStore(() => getAllContributions(props.location.search), []);
 
   type ModalState =
     | null
@@ -201,8 +201,8 @@ export default function Contributions(props: RouteProps<typeof route>) {
       </FilterContainer>
 
       <div class="grid grid-cols-2 gap-x-8 gap-y-32">
-        <Loading fallback={<PhantomAssetBundles bundles={bundles()} />}>
-          <For each={bundles()}>
+        <Loading fallback={<PhantomAssetBundles bundles={bundles} />}>
+          <For each={bundles}>
             {(assetWithContributions) => (
               <AssetBundle
                 title={
@@ -243,7 +243,7 @@ export default function Contributions(props: RouteProps<typeof route>) {
             onClose={() => setAddEditModal(null)}
             editingContribution={modalState().contribution}
             initAssetId={modalState().initAssetId}
-            bundles={bundles()}
+            bundles={bundles}
           />
         )}
       </Show>

@@ -1,7 +1,7 @@
 import { formAction, defineRoute, query, type RouteProps } from "@solidjs/router";
 import { reload } from "@solidjs/web";
 import { subDays } from "date-fns";
-import { createSignal, createMemo, Switch, Match, For, Loading } from "solid-js";
+import { createSignal, createMemo, Switch, Match, For, Loading, createStore } from "solid-js";
 
 import {
   allAssetSnapshotsByAsset,
@@ -184,7 +184,7 @@ export const route = defineRoute({
 });
 
 export default function AssetSnapshots(props: RouteProps<typeof route>) {
-  const bundles = createMemo(() => getAllAssetSnapshotsForListing(props.location.search));
+  const [bundles] = createStore(() => getAllAssetSnapshotsForListing(props.location.search), []);
 
   type ModalState =
     | null
@@ -206,8 +206,8 @@ export default function AssetSnapshots(props: RouteProps<typeof route>) {
       </FilterContainer>
 
       <div class="grid grid-cols-2 gap-x-8 gap-y-32">
-        <Loading fallback={<PhantomAssetBundles bundles={bundles()} />}>
-          <For each={bundles()}>
+        <Loading fallback={<PhantomAssetBundles bundles={bundles} />}>
+          <For each={bundles}>
             {(assetWithSnapshots) => (
               <AssetBundle
                 title={
@@ -247,7 +247,7 @@ export default function AssetSnapshots(props: RouteProps<typeof route>) {
         >
           {(state) => (
             <CaptureModal
-              bundles={bundles()}
+              bundles={bundles}
               onClose={() => setAddEditModal(null)}
               initAssetFocusId={state().initAssetFocusId}
             />

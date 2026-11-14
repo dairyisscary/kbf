@@ -2,6 +2,7 @@ import { formAction, defineRoute, query, type RouteProps } from "@solidjs/router
 import { reload } from "@solidjs/web";
 import { subDays, startOfMonth, subMonths, endOfMonth } from "date-fns";
 import { createSignal, createMemo, Show, Loading, For } from "solid-js";
+import { createStore } from "solid-js";
 
 import { Button } from "#/button";
 import { ColorCodePillItems, ColorCodePipItems, SelectableColorCodePill } from "#/color-code";
@@ -200,7 +201,7 @@ export const route = defineRoute({
 });
 
 export default function Nuggets(props: RouteProps<typeof route>) {
-  const nuggets = createMemo(() => getNuggets(props.location.search));
+  const [nuggets] = createStore(() => getNuggets(props.location.search), []);
   const nuggetTags = createMemo(() => getNuggetTags());
 
   type ModalState = false | { type: "add"; nugget?: never } | { type: "edit"; nugget: Nugget };
@@ -218,7 +219,7 @@ export default function Nuggets(props: RouteProps<typeof route>) {
       <Table
         class="mb-16 [&_td]:first:not-only:w-0 [&_td]:first:not-only:font-mono [&_td]:first:not-only:whitespace-nowrap [&_td]:last:not-only:text-right [&_th]:first:not-only:min-w-fit [&_th]:last:text-right"
         headers={["Date", "Note", "Tags", "Amount"]}
-        each={nuggets()}
+        each={nuggets}
         onRowClick={(nugget) => {
           setAddEditModal({ type: "edit", nugget });
         }}
@@ -234,9 +235,9 @@ export default function Nuggets(props: RouteProps<typeof route>) {
       </Table>
       <Loading>
         <footer class="fixed bottom-0 left-0 flex w-full items-center justify-center gap-4 border-t border-kbf-action bg-kbf-light-purple p-6 text-lg">
-          <p>Showing {formatPlural(nuggets().length, "nugget")}</p>
-          <AmountPill object={{ currency: "euro", amount: nuggetSum(nuggets(), "euro") }} />
-          <AmountPill object={{ currency: "usd", amount: nuggetSum(nuggets(), "usd") }} />
+          <p>Showing {formatPlural(nuggets.length, "nugget")}</p>
+          <AmountPill object={{ currency: "euro", amount: nuggetSum(nuggets, "euro") }} />
+          <AmountPill object={{ currency: "usd", amount: nuggetSum(nuggets, "usd") }} />
         </footer>
       </Loading>
       <Show when={addEditModal()}>
