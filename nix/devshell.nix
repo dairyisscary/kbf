@@ -48,7 +48,7 @@ let
 
     services.postgres = {
       enable = true;
-      package = pkgs.postgresql_17;
+      package = pkgs.postgresql_19;
       initialDatabases = [{ name = config.env.PGDATABASE; }];
     };
   };
